@@ -716,6 +716,10 @@ void sithAI_CreateAIFramesFomMarker(SithThing *pNewThing, SithThing *pMarker, rd
 
 void sithAI_Tick(SithThing *thing, flex_t deltaSeconds)
 {
+    // Added: an AI-controlled thing without a control block (the AI table was
+    // full when it was made) has no AI to run
+    if ( !thing->actor )
+        return;
     if ( thing->type == SITH_THING_ACTOR && thing->actorParams.health > 0.0 )
     {
         if (thing->actor->flags & SITHAI_MODE_TURNING)

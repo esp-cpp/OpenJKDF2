@@ -63,8 +63,10 @@ int jk_esp_engine_load(const char* path)
     }
     size_t n = fread(&header, 1, sizeof(header), f);
     fclose(f);
-    if (n != sizeof(header) || (header.version != 6 && header.version != 0x7D6)) {
-        jk_esp_log("load: %s is not a JK save (read %u, version %d)", path, (unsigned)n, (int)header.version);
+    // the versions sithGamesave_Load takes: Jedi Knight's (6); Mysteries of the
+    // Sith's (0x7D6), and Jedi Knight's there too as an outdated save
+    if (n != sizeof(header) || (header.version != 6 && !(Main_bMotsCompat && header.version == 0x7D6))) {
+        jk_esp_log("load: %s is not a save of this game (read %u, version %d)", path, (unsigned)n, (int)header.version);
         return 0;
     }
     if (sithWorld_g_pCurrentWorld

@@ -336,6 +336,18 @@ int jkCutscene_sub_421310(char* fpath)
     pHS->suggestHeap(HEAP_FAST);
 #endif
 
+#if defined(TARGET_ESP32)
+    // Added: only a .san (SMUSH: Mysteries of the Sith's movies) is offered to
+    // libsmusher. Jedi Knight's .smk go straight to libsmacker, without the two
+    // 300 KB frame buffers smush_from_fpath allocates before it reads the
+    // file's magic (and its "Invalid magic!" print for every .smk).
+    {
+        const size_t n = _strlen(tmp);
+        jkCutscene_pSmush = (n >= 4 && !__strcmpi(tmp + n - 4, ".san")) ? smush_from_fpath(tmp) : NULL;
+    }
+#else
+    jkCutscene_pSmush = smush_from_fpath(tmp);
+#endif
     if (!jkCutscene_pSmush)
     {
         jkCutscene_bSmkValid = 0;

@@ -1594,6 +1594,14 @@ int sithThing_ReadStaticThingsListText(SithWorld *pWorld, int bSkip)
                     }
                     while ( v27 < stdConffile_g_entry.numArgs );
                 }
+                // Added: the thing's own "aiclass=" (parsed after sithThing_Initialize)
+                // makes it AI-controlled. If sithAI_Create had found no free AI slot
+                // (a level with more AI things than SITHAI_MAX_ACTORS) the thing was
+                // put under plot control with no control block, and would now be
+                // ticked as AI with none (sithAI_Tick reads thing->actor). Ask again:
+                // it takes a free slot, or puts the thing back under plot control.
+                if ( v21->controlType == SITH_CT_AI && !v21->actor )
+                    sithAI_Create(v21);
                 if ( (v21->flags & v38) != 0 )
                 {
                     sithThing_FreeThing(v21);

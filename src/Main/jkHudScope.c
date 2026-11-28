@@ -34,6 +34,15 @@ void jkHudScope_Startup(void)
 
 void jkHudScope_Shutdown(void)
 {
+    // Added: Clean shutdown, as jkHudCameraView_Shutdown does. Left open, the
+    // scope's bitmap and font outlived the engine's memory, and a later start in
+    // the same process (ESP32: MotS launched again) found the HUD "already
+    // open", kept the stale pointers, and freed them on the next video mode
+    // change (stdBitmap_Free on memory another session owns).
+    if (jkHudScope_bOpened) {
+        jkHudScope_Close();
+    }
+
     jkHudScope_bInitted = 0;
 }
 

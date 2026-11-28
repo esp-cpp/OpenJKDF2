@@ -18,6 +18,8 @@ extern int32_t Main_bDwCompat;
 extern int32_t Main_bDroidWorks;
 extern int32_t Main_bDwCogVerbs;
 extern int32_t Main_bEnhancedCogVerbs;
+
+void Main_ResetCmdLineFlags(void);
 #endif
 
 int Main_Startup(const char *cmdline);

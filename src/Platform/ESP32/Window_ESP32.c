@@ -100,6 +100,9 @@ int jk_esp_engine_startup(const char* game_dir)
     // The session arrays (jk_esp_arrays_alloc, already made) keep their pointers
     // and only have their contents zeroed (PLATFORM_SESSION_ARRAYS).
     OpenJKDF2_Globals_Reset();
+    // and the command line's flags, which are not engine globals: Mysteries of
+    // the Sith (-motsCompat) after Jedi Knight in the same boot, or the reverse
+    Main_ResetCmdLineFlags();
 
     char cmdLine[256];
     strncpy(cmdLine, jk_esp_engine_args(), sizeof(cmdLine) - 1);

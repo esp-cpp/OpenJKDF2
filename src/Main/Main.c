@@ -109,6 +109,27 @@ int32_t Main_bDwCogVerbs = 0; // import DW COG verbs into JK/MOTS
 int32_t Main_bEnhancedCogVerbs = 0;
 char Main_strEpisode[129];
 char Main_strMap[128+4];
+
+// Added: the flags Main_ParseCmdLine sets, back to their defaults. They are not
+// JK.EXE globals, so OpenJKDF2_Globals_Reset() leaves them alone; a port that
+// starts the engine more than once per process (ESP32: Jedi Knight and
+// Mysteries of the Sith one after the other) calls this before each start, or
+// -motsCompat (or -autostart, -episode, -map) would outlive its session.
+void Main_ResetCmdLineFlags(void)
+{
+    Main_bDedicatedServer = 0;
+    Main_bAutostart = 0;
+    Main_bAutostartSp = 0;
+    Main_bHeadless = 0;
+    Main_bVerboseNetworking = 0;
+    Main_bMotsCompat = 0;
+    Main_bDwCompat = 0;
+    Main_bDroidWorks = 0;
+    Main_bDwCogVerbs = 0;
+    Main_bEnhancedCogVerbs = 0;
+    Main_strEpisode[0] = 0;
+    Main_strMap[0] = 0;
+}
 #endif
 
 #if defined(QOL_IMPROVEMENTS)
