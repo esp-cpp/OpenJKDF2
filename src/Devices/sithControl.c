@@ -2427,6 +2427,11 @@ void sithControl_MapDefaultsJoystick() {
     sithControl_BindControl(INPUT_FUNC_PREVSKILL, KEY_JOY1_HLEFT, 0);
     sithControl_BindControl(INPUT_FUNC_NEXTSKILL, KEY_JOY1_HRIGHT, 0);
     sithControl_DefaultHelper(INPUT_FUNC_USESKILL, KEY_JOY1_HUP, 2);
+    // the touch screen's move stick (jk_esp_input_t.stick_x / stick_y, on
+    // axes Z / R, see stdControl_Startup): walk / run forward and back and
+    // strafe, by how far it is pushed (MotS strafes the other way, as on desktop)
+    sithControl_BindAxis(INPUT_FUNC_FORWARD, AXIS_JOY1_R, INPUT_MAPPING_FLAG_AXIS_REVERSED);
+    sithControl_BindAxis(INPUT_FUNC_SLIDE, AXIS_JOY1_Z, Main_bMotsCompat ? INPUT_MAPPING_FLAG_AXIS_REVERSED : 0);
 #elif defined(TARGET_RETRO_HOMEBREW) // TODO split out analog vs no analog controls
     sithControl_BindControl(INPUT_FUNC_FORWARD, KEY_JOY1_HUP, 0);
     sithControl_BindControl(INPUT_FUNC_NEXTSKILL, KEY_JOY1_HDOWN, 0);

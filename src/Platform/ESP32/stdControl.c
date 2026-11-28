@@ -488,6 +488,14 @@ int stdControl_Startup()
     }
 #endif
 
+    // Added: the touch screen's move stick (jk_esp_input_t.stick_x / stick_y),
+    // on axes of its own that the default binds can bind to now:
+    // sithControl_BindAxis refuses an axis that is not registered yet (X and Y
+    // are only registered per read, in stdControl_ReadControls, and the
+    // generic defaults bind TURN to X)
+    stdControl_RegisterAxis(AXIS_JOY1_Z, -0x7FFF, 0x7FFF, 0.1);
+    stdControl_RegisterAxis(AXIS_JOY1_R, -0x7FFF, 0x7FFF, 0.1);
+
     // SDL2 replacements, mouse axis
     stdControl_RegisterAxis(AXIS_MOUSE_X, -250, 250, 0.0);
     stdControl_RegisterAxis(AXIS_MOUSE_Y, -200, 200, 0.0);
@@ -816,25 +824,12 @@ void stdControl_ReadControls()
         stdControl_UpdateKeyState(KEY_JOY1_HRIGHT, !!(hat & 8), stdControl_curReadTime);
         stdControl_UpdateKeyState(KEY_JOY1_HDOWN,  !!(hat & 2), stdControl_curReadTime);
 
-        if (keys_held & KEY_LEFT) {
-            //stdControl_aAxisStates[AXIS_JOY1_X] = -0x7FFF;
-        }
-        else if (keys_held & KEY_RIGHT) {
-            //stdControl_aAxisStates[AXIS_JOY1_X] = 0x7FFF;
-        }
-        else {
-            stdControl_aAxisStates[AXIS_JOY1_X] = 0;
-        }
-
-        if (keys_held & KEY_UP) {
-            //stdControl_aAxisStates[AXIS_JOY1_Y] = -0x7FFF;
-        }
-        else if (keys_held & KEY_DOWN) {
-            //stdControl_aAxisStates[AXIS_JOY1_Y] = 0x7FFF;
-        }
-        else {
-            stdControl_aAxisStates[AXIS_JOY1_Y] = 0;
-        }
+        stdControl_aAxisStates[AXIS_JOY1_X] = 0;
+        stdControl_aAxisStates[AXIS_JOY1_Y] = 0;
+        // the touch screen's move stick (+x right, +y down, as a PC
+        // joystick's), 0 without it: the strafe / forward binds on Z / R
+        stdControl_aAxisStates[AXIS_JOY1_Z] = in_menu ? 0 : in.stick_x;
+        stdControl_aAxisStates[AXIS_JOY1_R] = in_menu ? 0 : in.stick_y;
 
         static int sampleTime_last = 0;
         if (keys_held & KEY_SELECT) {
