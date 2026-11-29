@@ -418,6 +418,12 @@ void Window_SdlUpdate()
         if (in.touch_down) {
             int mx, my;
             Window_TouchToMenu(in.touch_x, in.touch_y, &mx, &my);
+            // onto the nearest control within about a fingertip (4 mm on the
+            // Tab5: 32 menu pixels, shown 1.5x)
+            int32_t sx = mx, sy = my;
+            jkGuiRend_ESP32_SnapTouch(&sx, &sy, 32);
+            mx = sx;
+            my = sy;
             Window_mouseX = mx;
             Window_mouseY = my;
             uint32_t pos = (Window_mouseX & 0xFFFF) | ((Window_mouseY << 16) & 0xFFFF0000);

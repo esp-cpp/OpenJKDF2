@@ -89,6 +89,8 @@ extern int32_t jkGuiRend_thing_four;
 extern int jkGuiRend_ESP32_bCloseMenus;
 // tab5-emu: whether one of JK's menus is open
 int jkGuiRend_ESP32_MenuActive(void);
+// tab5-emu: a touch near a control (within radius menu pixels), onto it
+void jkGuiRend_ESP32_SnapTouch(int32_t* x, int32_t* y, int32_t radius);
 #endif
 
 void jkGuiRend_CopyVBuffer(jkGuiMenu *menu, rdRect *rect);

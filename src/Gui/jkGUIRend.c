@@ -57,6 +57,56 @@ int jkGuiRend_ESP32_MenuActive(void)
 {
     return jkGuiRend_activeMenu != NULL;
 }
+
+// Added: a finger is much blunter than the mouse JK's menus were made for:
+// their text buttons are about 20 px tall, 2.5 mm on the Tab5, and a tap that
+// lands a few millimetres off them did nothing. A touch on no control, but
+// within `radius` menu pixels of one, is moved onto the nearest point of the
+// nearest control (so a list box still gets the row nearest the finger).
+// Touch only (Platform/ESP32/Window_ESP32.c): a mouse keeps its position.
+static int jkGuiRend_ESP32_IsControl(const jkGuiElement* e)
+{
+    // (enableHover set: the control is greyed out and takes no input)
+    if (!e->bIsVisible || e->enableHover || e->rect.width <= 0 || e->rect.height <= 0)
+        return 0;
+    switch (e->type) {
+    case ELEMENT_TEXTBUTTON:
+    case ELEMENT_PICBUTTON:
+    case ELEMENT_CHECKBOX:
+    case ELEMENT_LISTBOX:
+    case ELEMENT_TEXTBOX:
+    case ELEMENT_SLIDER:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+void jkGuiRend_ESP32_SnapTouch(int32_t* x, int32_t* y, int32_t radius)
+{
+    jkGuiMenu* menu = jkGuiRend_activeMenu;
+    if (!menu || !menu->paElements)
+        return;
+    int64_t bestD2 = (int64_t)radius * radius + 1;
+    int32_t bestX = *x, bestY = *y;
+    for (const jkGuiElement* e = menu->paElements; e->type != ELEMENT_END; e++) {
+        if (!jkGuiRend_ESP32_IsControl(e))
+            continue;
+        const int32_t right = e->rect.x + e->rect.width - 1, bottom = e->rect.y + e->rect.height - 1;
+        const int32_t cx = *x < e->rect.x ? e->rect.x : *x > right ? right : *x;
+        const int32_t cy = *y < e->rect.y ? e->rect.y : *y > bottom ? bottom : *y;
+        const int64_t dx = cx - *x, dy = cy - *y, d2 = dx * dx + dy * dy;
+        if (d2 == 0)
+            return; // on a control already
+        if (d2 < bestD2) {
+            bestD2 = d2;
+            bestX = cx;
+            bestY = cy;
+        }
+    }
+    *x = bestX;
+    *y = bestY;
+}
 #endif
 static tVBuffer* jkGuiRend_menuBuffer = NULL;
 static tVBuffer *jkGuiRend_texture_dword_8561E8 = NULL;
