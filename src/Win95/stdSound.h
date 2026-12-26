@@ -130,7 +130,7 @@ typedef struct stdEsp32SoundBuffer
     int bIsCopy;
     rdVector3 pos;
     rdVector3 vel;
-    uint32_t currentSample; // 16.16 fixed-point position in source frames
+    uint64_t currentSample; // 48.16 fixed-point position in source frames
     BOOL isPlaying;
     BOOL isLooping;
     int freq;            // playback frequency override (0 = native)

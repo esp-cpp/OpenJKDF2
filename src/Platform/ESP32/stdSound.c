@@ -212,19 +212,23 @@ static size_t stdSound_Mix(int16_t* out, size_t frames)
         const uint32_t step = (uint32_t)(((uint64_t)rate << 16) / stdSound_sampleRate);
         const int32_t volL = (int32_t)(buf->vol * (buf->pan <= 0 ? 1.0f : 1.0f - buf->pan) * 256.0f);
         const int32_t volR = (int32_t)(buf->vol * (buf->pan >= 0 ? 1.0f : 1.0f + buf->pan) * 256.0f);
-        uint32_t pos = buf->currentSample;
+        // (in two parts: 16.16 alone starts over after 65536 frames, 3 s at 22 kHz)
+        uint32_t base = (uint32_t)(buf->currentSample >> 16);
+        uint32_t pos = (uint32_t)(buf->currentSample & 0xFFFF);
         int16_t* dst = out;
         for (size_t j = 0; j < frames; j++) {
-            uint32_t idx = pos >> 16;
+            uint32_t idx = base + (pos >> 16);
             if (idx >= numFrames) {
                 if (buf->isLooping) {
+                    base = 0;
                     pos = 0;
                     idx = 0;
                 } else if ((buf == stdSound_streamCur || buf == stdSound_streamOwner) && stdSound_streamCount) {
                     // the stream continues seamlessly with its next buffer,
                     // in this voice slot (same format, rate and volume)
                     stdSound_buffer_t* next = stdSound_StreamPopLocked();
-                    pos -= numFrames << 16;
+                    base = idx - numFrames;
+                    pos &= 0xFFFF;
                     buf->isPlaying = 0;
                     buf->currentSample = 0;
                     next->isPlaying = 1;
@@ -233,7 +237,7 @@ static size_t stdSound_Mix(int16_t* out, size_t frames)
                     stdSound_streamCur = next;
                     buf = next;
                     numFrames = buf->bufferBytes / stdSound_BytesPerFrame(buf->format);
-                    idx = pos >> 16;
+                    idx = base;
                     if (!buf->data || idx >= numFrames) {
                         stdSound_UnlistLocked(buf);
                         break;
@@ -253,7 +257,7 @@ static size_t stdSound_Mix(int16_t* out, size_t frames)
             dst += 2;
             pos += step;
         }
-        if (buf->isPlaying) buf->currentSample = pos;
+        if (buf->isPlaying) buf->currentSample = ((uint64_t)base << 16) + pos;
     }
     if (voices > stdSound_maxVoices) stdSound_maxVoices = voices;
     stdSound_framesMixed += frames;
